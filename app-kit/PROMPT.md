@@ -1,0 +1,1 @@
+Read AGENTS.md and README.md here. Build a v1 counter called Bird Count, using a new ID. Give the user a short help message. Run check and build, exercise OK, Left and Back in the generated simulator, and report how to open it. Leave the firmware and registry untouched.

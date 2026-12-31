@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__NAME__ · Simulator</title>
+<style>
+@font-face{font-family:Mona;src:url(data:font/woff2;base64,__FONT__) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#faf6eb;color:#183c32;font:16px/1.45 Mona,system-ui,sans-serif;--line:#ced1bf;--muted:#52675e;--orange:#ff873e}
+main{max-width:1080px;margin:auto;padding:0 30px}
+header,footer,.logo,.group,.tools,.keys,.actions{display:flex;align-items:center;gap:10px}
+header,footer{justify-content:space-between;padding:20px 0}
+header{border-bottom:1px solid var(--line)}
+.logo{font-size:30px;font-weight:830;letter-spacing:-1.5px}
+.logo svg{width:38px;height:38px}.logo path{fill:currentColor}
+.small,footer{font-size:13px;font-weight:580;color:var(--muted)}
+.small{display:flex;align-items:center;gap:9px}
+.small:before{content:"";width:9px;height:9px;border-radius:50%;background:#37815a;box-shadow:0 0 0 4px #3988551a}
+section{display:grid;grid-template-columns:minmax(0,552px) minmax(305px,1fr);align-items:start;gap:clamp(32px,6vw,84px);padding:clamp(28px,6vh,76px) 0}
+.console{position:sticky;top:20px}
+.frame{border-radius:9% / 10%;padding:6.52% 6.52% 4%;background:linear-gradient(148deg,#36433f,#1e2c29 72%);box-shadow:inset 0 2px 3px #ffffff70,inset 0 -3px 3px #0004,0 7px 0 #101a18,0 13px 14px #182c241c,0 28px 42px -13px #17271f55}
+canvas{width:100%;display:block;image-rendering:pixelated;background:#000;border-radius:6px;box-shadow:0 0 0 12px #101614,0 0 0 14px #060a09,0 2px 0 15px #ffffff1f}
+button,summary{font:inherit;font-weight:640;cursor:pointer;touch-action:manipulation;color:inherit}
+button{font-size:14px;min-height:44px;padding:9px 13px;border:1px solid #bfc6b6;background:#fffcf4;border-radius:13px}
+button>*{pointer-events:none}
+button:hover,button:active{border-color:currentColor;background:#f5ebd9}
+button[aria-pressed=true]{color:white;background:#204d40;border-color:transparent}
+:focus-visible{outline:3px solid #a13b07;outline-offset:4px}
+.keys{justify-content:space-between;margin:9% 0 0;gap:0}
+.pad{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:36%;min-width:132px;aspect-ratio:1;border-radius:50%;background:radial-gradient(#283330 30%,#485551 68%,#5c6965);box-shadow:0 4px 0 4px #101917,0 0 0 5px #111c18,inset 0 2px 2px #fff5}
+.keys button{padding:0;border:0;border-radius:50%;color:#faf6eb;min-height:0;user-select:none;-webkit-user-select:none}
+.keys button:focus-visible{outline-color:#ffb675}
+.pad button{display:grid;place-items:center;background:transparent}
+.pad button:before{content:"";border:solid currentColor;border-width:3px 3px 0 0;width:9px;height:9px;transform:rotate(var(--angle))}
+[data-k="0"]{grid-area:1/2;--angle:-45deg}
+[data-k="1"]{grid-area:3/2;--angle:135deg}
+[data-k="5"]{grid-area:2/1;--angle:-135deg}
+[data-k="6"]{grid-area:2/3;--angle:45deg}
+.pad button[data-k="4"]{grid-area:2/2;background:#26302e;box-shadow:inset 0 2px 5px #0008,0 1px 1px #fff3}
+.pad button[data-k="4"]:before{border:0;border-radius:50%;background:#faf6eb}
+.pad button:hover{color:#ffae7f}
+.actions{flex-direction:column;gap:14px;width:15%;min-width:49px}
+.actions button{width:100%;aspect-ratio:1;font-size:clamp(13px,1.45vw,17px);background:#495853;box-shadow:0 4px 0 3px #0c1614,0 0 0 3px #0e1916,inset 0 2px 3px #fff5}
+.actions button.ok{background:var(--orange);color:#172e25;font-weight:850;font-size:clamp(17px,2vw,22px)}
+.actions button:hover{filter:brightness(1.15)}
+.keys button:active,.keys button.pressed{transform:translateY(3px);filter:brightness(.8);background-color:#ffffff20}
+.keys .actions button:is(:active,.pressed){background-color:var(--orange);color:#162c24}
+.speaker{width:18%;height:42px;background:radial-gradient(circle,#111a18 2px,transparent 3px) center / 12px 12px;mask-image:radial-gradient(ellipse,#000 65%,transparent 72%)}
+.tools{justify-content:center;margin-top:26px;gap:4px;flex-wrap:wrap}
+.tools button{display:flex;align-items:center;gap:7px;border-color:transparent;background:none}
+.tools button:hover,.tools button.pressed{background:#eee8da}
+button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+h1,h2,p,dl{margin:0}
+h1{font-size:clamp(36px,4vw,52px);line-height:1.1;font-weight:815;letter-spacing:-.055em}
+h1:after{content:".";color:#e76921}
+h2{font-size:20px;letter-spacing:-.03em}
+p{color:var(--muted);margin:10px 0 16px}
+dl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:15px}
+dd{margin:0;text-align:right}
+kbd{display:inline-block;padding:3px 8px;min-width:32px;text-align:center;font:inherit;font-weight:650;background:#fffdf5;border:1px solid var(--line);border-bottom-width:3px;border-radius:8px}
+.bricks,details{border-top:1px solid var(--line);margin-top:23px;padding-top:18px}
+.group{flex-wrap:wrap;gap:7px}
+#dock button{display:flex;align-items:center;gap:7px}
+#stick,#card{margin-top:14px}
+summary{font-size:15px;min-height:44px;padding:10px 0}
+#stick button{min-width:44px}
+details h2{font-size:16px;margin:20px 0 8px}
+details details{border:0;padding-top:0;margin-top:16px}
+details details .group{margin:10px 0}
+input{accent-color:#204d40;vertical-align:middle}
+footer{border-top:1px solid var(--line);flex-wrap:wrap}
+@media(max-width:800px){
+  main{padding:0 18px;max-width:588px}section{display:block;padding:24px 0}
+  .console{position:static}aside{margin-top:22px}header{padding:12px 0}
+  .tools button{padding:7px;font-size:13px;gap:5px}canvas{box-shadow:0 0 0 8px #0b100f,0 2px 0 9px #ffffff1f}
+}
+@media(max-height:640px){.console{position:static}}
+@media(min-width:540px) and (max-height:500px){
+  main{max-width:760px;padding:0 18px}header{padding:8px 0}
+  section{display:block;padding:14px 0}aside{margin-top:20px}
+  .frame{display:grid;grid-template-columns:132px minmax(0,1fr) 49px;align-items:center;gap:22px;padding:20px;border-radius:28px}
+  .keys{display:contents}.speaker{display:none}
+  canvas{grid-area:1/2;box-shadow:0 0 0 8px #0b100f,0 2px 0 9px #ffffff1f}
+  .pad{grid-area:1/1}.actions{grid-area:1/3}
+  .tools{margin-top:16px}
+}
+</style>
+<main>
+<header><div class="logo">__BEAR____NAME__</div><span class="small">Local simulator</span></header>
+<section>
+<div class="console">
+<div class="frame">
+<canvas width="240" height="135" role="img" aria-label="Simulated device display" aria-describedby="spoken"></canvas>
+<div class="sr" id="spoken" role="status" aria-atomic="true"></div>
+<div class="keys" id="keys" role="group" aria-label="Device controls">
+<div class="pad">
+<button data-k="0" aria-label="Up"></button><button data-k="5" aria-label="Left"></button>
+<button data-k="4" aria-label="Centre" aria-keyshortcuts="C" title="Centre · Open or unlock (C)"></button>
+<button data-k="6" aria-label="Right"></button><button data-k="1" aria-label="Down"></button>
+</div>
+<div class="speaker"></div>
+<div class="actions"><button class="ok" data-k="2">OK</button><button data-k="3">Back</button></div>
+</div>
+</div>
+<div class="tools">
+<button id="quick" aria-keyshortcuts="Q"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>Quick settings</button>
+<button data-k="7" aria-keyshortcuts="H ?"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14m0 3v.1"/></svg>Help</button>
+<button id="boot"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v5h5M4 10a8 8 0 1 1 1 7"/></svg>Restart</button>
+</div>
+<div id="storage" role="status"></div>
+</div>
+<aside>
+<h1>Take a spin</h1>
+<p>Start with Play to try a game. Tap the controls or use your keyboard.</p>
+<dl>
+<dt>Browse</dt><dd><kbd>↑</kbd> <kbd>↓</kbd></dd>
+<dt>Open with OK or Centre</dt><dd><kbd>Enter</kbd> <kbd>C</kbd></dd>
+<dt>Go back</dt><dd><kbd>Esc</kbd></dd>
+</dl>
+<div class="bricks">
+<h2>Attach a brick</h2>
+<p>Choose one add-on to try its controls.</p>
+<div class="group" id="dock" role="group" aria-label="Simulated brick">
+<button data-b="1"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="6" r="3"/><path d="M10 9v6M4 15h16l2 5H2zM16 12h2"/></svg>Joystick</button>
+<button data-b="2"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M7 11v2m4-4q2 3 0 6m4-7q3 4 0 8"/></svg>RFID + NFC</button>
+<button data-b="0">Detach</button></div>
+<div id="stick" hidden><p>Joystick controls</p><div class="group">
+<button data-axis="-900,0,0" aria-label="Raw stick left">←</button><button data-axis="0,900,0" aria-label="Raw stick up">↑</button>
+<button data-axis="0,-900,0" aria-label="Raw stick down">↓</button><button data-axis="900,0,0" aria-label="Raw stick right">→</button>
+<button data-axis="0,0,1">A</button><button data-axis="0,0,2">B</button></div></div>
+<button id="card" hidden>Present sample ID</button>
+</div>
+<details>
+<summary>Simulator options</summary>
+<p>Use Q for quick settings, H or ? for help and Backspace to go back. Only Centre (C) unlocks the keys.</p>
+<h2>Device</h2>
+<div class="group"><button id="dev">DEV preview</button><button data-b="3">Joystick L / 180°</button></div>
+<h2>Dock tests</h2>
+<div class="group">
+<button data-b="4">Unknown ID</button><button data-b="5">Poor fit</button><button data-b="6">Overcurrent</button>
+<button data-b="9">Pocket magnet</button><button data-b="10">Silent brick</button>
+<button data-b="11">Lost replies</button><button data-b="12">Stuck Hall</button></div>
+<h2>App kit</h2><div class="group" id="appList"></div>
+<h2>Status fixtures</h2>
+<div class="group"><button id="wifi">Wi-Fi</button><button id="charge">Prototype USB</button><button id="unplug">Unplug</button></div>
+<h2>Simulated battery</h2>
+<div class="group"><button id="normal">82%</button><button id="low">20%</button><button id="verylow">10%</button><button id="critical">5%</button></div>
+<details><summary>Future charger · simulation only</summary>
+<div class="group"><button id="charging">Charging</button><button id="full">Charged</button><button id="hot">Too hot</button><button id="cold">Too cold</button></div></details>
+<h2>System previews</h2>
+<div class="group"><button data-view="24">Find a tool</button><button data-view="8">History</button><button data-view="5">Key lock</button></div>
+<details><summary>More system screens</summary>
+<div class="group">
+<button data-view="1">Welcome</button>
+<button data-view="2">Clock</button>
+<button data-view="3">Dim</button>
+<button data-view="4">Sleep</button>
+<button data-view="6">About</button>
+<button data-view="7">Help</button>
+<button data-view="9">Connected</button>
+<button data-view="10">Disconnected</button>
+<button data-view="11">Saved</button>
+<button data-view="12">Copied</button>
+<button data-view="13">Failed</button>
+<button data-view="14">Storage full</button>
+<button data-view="15">Too hot</button>
+<button data-view="16">Update ready</button>
+<button data-view="17">Updating</button>
+<button data-view="18">Update done</button>
+<button data-view="19">Rollback</button>
+<button data-view="20">Recovery</button>
+<button data-view="21">Shut down</button>
+<button data-view="22">Restart</button>
+<button data-view="25">Brick missing</button>
+</div><label>Simulated update <input type="range" id="progress" min="0" max="100" value="36"></label></details>
+</details>
+</aside>
+</section>
+<footer><span>Simulation only · No hardware access · For authorised testing only</span><span>240 × 135 · RGB565</span></footer>
+</main>
+<script>
+const bytes=Uint8Array.from(atob('__WASM__'),c=>c.charCodeAt(0))
+const u=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+const ctx=document.querySelector('canvas').getContext('2d'), image=ctx.createImageData(240,135)
+let dock=0,wifi=false,charge=false,level=82,last=-100
+const now=()=>Math.floor(performance.now())
+const decoder=new TextDecoder()
+function label(i){
+  const p=u.notice()?u.noticeText(i):u.view()?u.viewText(i):u.quickRow()>=0?u.quickText(i):u.label(i)
+  if(!p)return ''
+  const data=new Uint8Array(u.memory.buffer)
+  return decoder.decode(data.subarray(p,data.indexOf(0,p)))
+}
+function describe(){
+  const m=u.minutes(),clock=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')
+  const state=u.notice()===8&&u.off(now())?['Simulated power off. Restart to continue']:u.notice()?[(u.notice()>=10&&u.notice()<=17)||u.notice()===8?'Simulated power '+level+'%':'Simulated dock',label(0),label(1),label(2)]:u.view()?['System preview',label(0),label(1),label(2)]:u.quickRow()>=0?['Quick settings',label(0),label(1),'OK change, Back close']:u.page()?[label(0),label(1),label(5),label(3),label(4),label(2),
+    clock,u.page()===6?'Offline demo':wifi?'Wi-Fi on':'Wi-Fi off',level+'%',charge?'Charging':'On battery']:[label(0),'Starting',[label(1),label(2)].filter(Boolean).join(' ')]
+  const message=state.filter(Boolean).join('. ')
+  if(el('spoken').textContent!==message)el('spoken').textContent=message
+}
+function paint(){
+  const pixels=new Uint16Array(u.memory.buffer,u.paint(now()),240*135)
+  for(let i=0;i<pixels.length;i++){
+    const v=pixels[i]
+    image.data[4*i]=(v>>11)*255/31
+    image.data[4*i+1]=((v>>5)&63)*255/63
+    image.data[4*i+2]=(v&31)*255/31
+    image.data[4*i+3]=255
+  }
+  ctx.putImageData(image,0,0)
+  el('stick').hidden=u.attached()!==1
+  el('card').hidden=!u.readerOpen()||!!u.notice()
+  describe()
+}
+const el=id=>document.getElementById(id)
+const storeKey='jaeger.preview.settings.v1'
+// A saved device preference wins. Also respect the OS when storage is blocked.
+if(typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  u.restore(u.preferences() | (1 << (2*3))) // Less motion is choice 3.
+function storageNotice(){
+  el('storage').textContent='Preferences are available only until this page closes.'
+}
+try {
+  const saved=localStorage.getItem(storeKey)
+  if(saved!==null && (!/^[0-9]{10}$/.test(saved)||Number(saved)>4294967295||!u.restore(Number(saved))))
+    el('storage').textContent='Saved settings were invalid. Using defaults.'
+} catch {storageNotice()}
+let prior=u.preferences()
+const autoApp=false
+let pendingLaunch=autoApp
+const appString=p=>{
+  const buf=new Uint8Array(u.memory.buffer)
+  return decoder.decode(buf.subarray(p,buf.indexOf(0,p)))
+}
+const appKey=i=>'jaeger.app.v1.'+appString(u.appName(i,1))
+const savedApps=[]
+for(let i=0;i<u.appCount();i++){
+  try{u.loadApp(i,Number(localStorage.getItem(appKey(i))))}catch{}
+  savedApps.push(u.appValue(i))
+  if(document.createElement){
+    const btn=document.createElement('button')
+    btn.textContent=appString(u.appName(i,0))
+    btn.onclick=()=>{u.launch(i,now());remember();paint()}
+    el('appList').append(btn)
+  }
+}
+function remember(){
+  for(let i=0;i<u.appCount();i++)if(savedApps[i]!==u.appValue(i)){
+    savedApps[i]=u.appValue(i)
+    try{localStorage.setItem(appKey(i),String(savedApps[i]))}catch{storageNotice()}
+  }
+  const packed=u.preferences()
+  if(packed===prior)return
+  prior=packed
+  try{
+    localStorage.setItem(storeKey,String(packed))
+    el('storage').textContent=''
+  }catch {storageNotice()}
+}
+function refresh(){
+
+  u.status(263,level,wifi,charge)
+  for(const b of document.querySelectorAll('[data-b]')) b.setAttribute('aria-pressed',Number(b.dataset.b)===dock)
+  el('wifi').setAttribute('aria-pressed',wifi)
+  el('charging').setAttribute('aria-pressed',charge)
+  paint()
+}
+function start(dev){
+  level=82;charge=false
+  dock=0
+  u.boot(now(),dev)
+  refresh()
+}
+el('boot').onclick=()=>start(false)
+el('dev').onclick=()=>start(true)
+el('wifi').onclick=()=>{wifi=!wifi;refresh()}
+function power(n,mode){
+  if(u.notice()===8||u.notice()===9||[21,22,23].includes(u.view()))return
+  level=n;charge=mode===3
+  if(n<=5){dock=0;remember()}
+  u.powerEvent(n,mode,now());refresh()
+}
+for(const [id,n] of [['normal',82],['low',20],['verylow',10],['critical',5]])
+  el(id).onclick=()=>power(n,0)
+for(const [i,id] of ['charge','unplug','charging','full','hot','cold'].entries())
+  el(id).onclick=()=>power(i===3?100:level,i+1)
+for(const b of document.querySelectorAll('[data-b]')) b.onclick=()=>{
+  if([8,9].includes(u.notice())||[21,22,23].includes(u.view()))return
+  if(!dock && !Number(b.dataset.b))return
+  dock=Number(b.dataset.b);u.fixture(dock,now());refresh()
+}
+el('card').onclick=()=>{u.card(now());paint()}
+for(const b of document.querySelectorAll('[data-axis]'))b.onclick=()=>{u.gesture(...b.dataset.axis.split(',').map(Number),now());afterInput()}
+function showView(n){
+  if(n===21||n===22)remember()
+  u.systemView(n,now(),Number(el('progress').value))
+  if(u.view()===n&&(n===21||n===22)){dock=0;refresh()}else paint()
+}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>showView(Number(b.dataset.view))
+el('progress').oninput=()=>showView(17)
+el('quick').onclick=()=>{u.quick(now());paint()}
+function afterInput(){wifi=!!u.wifiOn();el('wifi').setAttribute('aria-pressed',wifi);remember();paint()}
+function press(k){u.input(k,now());afterInput()}
+for(const b of document.querySelectorAll('[data-k]')) b.onclick=()=>press(+b.dataset.k)
+// Keep native activation when tabbing, then return Enter to the simulator
+// after a pointer click or a device shortcut.
+const nativeControl=target=>['BUTTON','SUMMARY'].includes(target?.tagName)
+addEventListener('click',e=>{
+  if(e.detail>0 && nativeControl(e.target))e.target.blur()
+})
+const shortcuts=new Map([['arrowup',0],['arrowdown',1],['enter',2],['escape',3],['backspace',3],
+  ['c',4],['arrowleft',5],['arrowright',6],['h',7],['?',7]])
+const controls=new Map(Array.from(document.querySelectorAll('[data-k]'),b=>[+b.dataset.k,b]))
+const held=new Map()
+addEventListener('keydown',e=>{
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target?.tagName==='INPUT')return
+  if(e.key==='Enter' && nativeControl(e.target))return
+  const key=e.key.toLowerCase(),k=shortcuts.get(key)
+  if(k===undefined && key!=='q')return
+  e.preventDefault()
+  if(nativeControl(e.target))e.target.blur()
+  if(key==='q'){if(!e.repeat)el('quick').onclick();return}
+  if(!e.repeat||([0,1,5,6].includes(k)&&u.phase()<0))press(k)
+  held.set(e.code||key,k)
+  controls.get(k).classList.add('pressed')
+})
+function releaseKeys(){
+  held.clear()
+  for(const b of controls.values())b.classList.remove('pressed')
+}
+// Releasing Shift before ? can change the character reported on keyup.
+addEventListener('keyup',e=>{
+  const code=e.code||e.key.toLowerCase()
+  controls.get(held.get(code))?.classList.remove('pressed')
+  held.delete(code)
+})
+addEventListener('blur',releaseKeys)
+addEventListener('visibilitychange',()=>{
+  if(document.hidden)releaseKeys()
+})
+function animate(t){if(pendingLaunch&&u.page()!==0){pendingLaunch=false;u.launch(0,now())}if(!u.sleeping()&&t-last>=15){paint();last=t}requestAnimationFrame(animate)}
+start(false);requestAnimationFrame(animate)
+</script>
+<script type="text/plain" id="font-licence">__LICENCE__</script></html>

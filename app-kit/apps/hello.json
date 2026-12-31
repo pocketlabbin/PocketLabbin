@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "name": "Hello",
+  "version": "1.0.0",
+  "icon": "Talk",
+  "kind": "cards",
+  "bricks": [],
+  "permissions": [],
+  "rows": [
+    [
+      "Say hello",
+      "Hello pocket"
+    ],
+    [
+      "Controls",
+      "Back to close"
+    ]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "api": 1,
+  "name": "Bird Count",
+  "version": "1.0.0",
+  "icon": "Check",
+  "kind": "counter",
+  "bricks": [],
+  "permissions": [],
+  "rows": [
+    [
+      "Birds seen",
+      "OK adds one bird"
+    ]
+  ]
+}

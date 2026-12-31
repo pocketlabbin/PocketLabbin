@@ -1,0 +1,21 @@
+# Inactive design only. No trigger, credentials, network, upload or publication.
+# Requires the local Windows environment and matching firmware build outputs.
+name: Jäger offline simulator
+permissions: {}
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - name: Test and package the prepared workspace
+        shell: powershell
+        working-directory: PocketPuh/phase-c/08-windows
+        run: ./package.ps1
+      - name: Check the local sidecar
+        shell: powershell
+        working-directory: PocketPuh/phase-c/08-windows/dist
+        run: |
+          $actual = (Get-FileHash Jaeger-Desk.exe -Algorithm SHA256).Hash
+          if ((Get-Content Jaeger-Desk.exe.sha256) -ne "$actual  Jaeger-Desk.exe") {
+              throw 'Checksum mismatch'
+          }
+# Publication remains blocked pending separate release approval.

@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "name": "Stick tester",
+  "version": "1.0.0",
+  "icon": "Stick",
+  "kind": "stick",
+  "bricks": [
+    "joystick"
+  ],
+  "permissions": [
+    "simulated-stick"
+  ],
+  "rows": [
+    [
+      "Joystick",
+      "Move a stick"
+    ]
+  ]
+}

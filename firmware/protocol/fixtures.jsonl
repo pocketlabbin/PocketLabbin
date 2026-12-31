@@ -1,0 +1,12 @@
+{"protocol":"proto_v1","op":"identify"}
+{"protocol":"proto_v1","op":"identify","edition":"JAEGER","serial":"DEV-JAEGER-123456789ABC","firmware":"0.2.0-dev","chip":"ESP32-S3","slot":"ota_0"}
+{"protocol":"proto_v1","op":"discover"}
+{"protocol":"proto_v1","op":"discover","edition":"JAEGER","simulation":true,"brick":null}
+{"protocol":"proto_v1","op":"discover","edition":"JAEGER","simulation":true,"brick":{"kind":"joystick","serial":"JS-0000513-2","max_ma":50,"link":"uart","baud":115200}}
+{"protocol":"proto_v1","op":"discover","edition":"JAEGER","simulation":true,"brick":{"kind":"rfid125","serial":"RF-0000513-2","max_ma":50,"link":"uart","baud":115200}}
+{"error":"invalid_command"}
+{"error":"invalid_frame"}
+{"error":"timeout"}
+{"error":"frame_too_large"}
+{"protocol":"proto_v1","op":"identify","edition":"JAEGER","serial":"DEV-JAEGER-123456789ABC","firmware":"0.2.0-dev","chip":"ESP32-S3","slot":"ota_1"}
+{"protocol":"proto_v1","op":"discover","edition":"JAEGER","simulation":true,"brick":{"kind":"rfid125","serial":"RF-9999999-7","max_ma":300,"link":"uart","baud":115200}}

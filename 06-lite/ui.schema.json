@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lite C0 UI review state",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["settings", "help", "dev"],
+  "properties": {
+    "settings": {
+      "type": "object",
+      "required": ["inverted", "ecoSleep"],
+      "additionalProperties": false,
+      "properties": {"inverted":{"type":"boolean"}, "ecoSleep":{"type":"boolean"}}
+    },
+    "help": {"type":"boolean"},
+    "dev": {"type":"boolean"}
+  }
+}

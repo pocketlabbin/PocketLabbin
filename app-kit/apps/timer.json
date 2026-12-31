@@ -1,0 +1,15 @@
+{
+  "api": 1,
+  "name": "Tea timer",
+  "version": "1.0.0",
+  "icon": "Clock",
+  "kind": "timer",
+  "bricks": [],
+  "permissions": [],
+  "rows": [
+    [
+      "Seconds",
+      "Choose duration"
+    ]
+  ]
+}
